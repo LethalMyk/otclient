@@ -1,0 +1,74 @@
+TaskItem < Panel
+  size: 100% 100
+  margin: 2 2 2 2
+  background-color: #3c3c3c
+  border: 1 px solid #4a4a4a
+
+  Panel
+    id: taskHeader
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 25
+
+    Label
+      id: taskName
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 5 2 5 2
+      font: verdana-11px-bold
+      color: #FFFFFF
+      text: Task Name
+
+  Panel
+    id: taskContent
+    anchors.top: taskHeader.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 2
+
+    Label
+      id: taskDesc
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 5 2 5 2
+      font: verdana-11px
+      color: #CCCCCC
+      text: Task Description
+
+    UIProgressBar
+      id: taskProgress
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: taskDesc.bottom
+      height: 10
+      margin: 5 2 5 2
+      background: #2a2a2a
+      percent: 50
+
+    Label
+      id: taskProgressText
+      anchors.top: taskProgress.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 5 2 5 2
+      font: verdana-9px
+      color: #AAAAAA
+      text-align: center
+      text: 5/10
+
+MiniWindow
+  id: taskWindow
+  !text: tr('Tasks')
+  size: 250 450
+  @onClose: modules.game_tasks.close()
+
+  MiniWindowContents
+    id: tasksPanel
+    anchors.fill: parent
+    layout:
+      type: verticalBox
+      spacing: 2

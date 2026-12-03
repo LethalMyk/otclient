@@ -1,0 +1,9 @@
+Module
+  name: game_tasks
+  description: Task System
+  author: OTClient team
+  website: https://github.com/edubart/otclient
+  sandboxed: true
+  scripts: [ tasks ]
+  @onLoad: init()
+  @onUnload: terminate()

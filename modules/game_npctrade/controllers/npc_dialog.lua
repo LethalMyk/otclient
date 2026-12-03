@@ -209,6 +209,16 @@ function onNpcTalk(name, level, mode, text, channelId, creaturePos)
             local fullText = text
             if mode == MessageModes.NpcFrom or mode == MessageModes.NpcFromStartBlock then
                 fullText = name .. " says: " .. text
+                -- Toca o som quando Quentin responde (qualquer mensagem dele)
+                if name == "Quentin" then
+                    if g_sounds then
+                        g_sounds.preload('/data/sounds/1525/vcporaqui')
+                        local channel = g_sounds.getChannel(SoundChannels.Music)
+                        if channel then
+                            channel:play('/data/sounds/1525/vcporaqui')
+                        end
+                    end
+                end
             elseif mode == MessageModes.NpcTo then
                 fullText = name .. ": " .. text
             end

@@ -3,6 +3,31 @@ TutorialController = Controller:new()
 local INFO_HEIGHT = 227
 local ANIM_DURATION = 600
 local START_BUTTON_IMAGE = "/game_tutorial/assets/images/button_startplaying_idle"
+local TUTORIAL_VOCATION_OPCODE = 201
+local VOCATION_PRESENTATION_SOUNDS = {
+    knight = "/data/sounds/1525/newcustom/guerreiroapresentacao",
+    paladin = "/data/sounds/1525/newcustom/arqueiroapresentacao",
+    sorcerer = "/data/sounds/1525/newcustom/magoapresentacao",
+    druid = "/data/sounds/1525/newcustom/sacerdoteapresentacao"
+}
+local TUTORIAL_STEP_VOCATIONS = {
+    [tutorialStep.combatBasicKnight] = "knight",
+    [tutorialStep.combatBasicPaladin] = "paladin",
+    [tutorialStep.combatBasicSorcerer] = "sorcerer",
+    [tutorialStep.combatBasicDruid] = "druid"
+}
+
+local function playVocationPresentation(vocationId)
+    local sound = VOCATION_PRESENTATION_SOUNDS[vocationId]
+    if not sound or not g_sounds then
+        return
+    end
+    g_sounds.preload(sound)
+    local channel = g_sounds.getChannel(SoundChannels.Music)
+    if channel then
+        channel:play(sound)
+    end
+end
 
 TutorialController.vocations = TutorialVocations or {
     --[[
@@ -238,6 +263,8 @@ function TutorialController:onTutorialHint(id)
     if id and id == tutorialStep.chooseVocation then
         self:setTutorialStep(id)
         self:show()
+    elseif TUTORIAL_STEP_VOCATIONS[id] then
+        playVocationPresentation(TUTORIAL_STEP_VOCATIONS[id])
     else
         print("[game_tutorial] unexpected tutorial hint: " .. tostring(id))
     end
@@ -302,6 +329,7 @@ function TutorialController:selectVocation(vocationId)
         g_logger.error("[game_tutorial] unknown vocation: " .. tostring(vocationId))
         return
     end
+    playVocationPresentation(vocation.id)
 
     if self.selectedVocation and self.selectedVocation.id ~= vocation.id then
         local prev = self.vocationWidgets[self.selectedVocation.id]
@@ -331,7 +359,7 @@ function TutorialController:confirmVocation()
     if not vocation then
         return
     end
-    g_game.sendTutorialChangeVocation(vocation.vocationId)
+    self:sendExtendedOpcode(TUTORIAL_VOCATION_OPCODE, vocation.id)
     applyVocationKeybinds(vocation.name)
     applyVocationUI(self)
     self:hide()
